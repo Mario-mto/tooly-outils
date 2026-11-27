@@ -68,8 +68,8 @@ Tu en tires deux choses :
   répond. Dans la suite, `CLAUDE` désigne ce chemin complet, entre guillemets (PowerShell :
   `& "<chemin>"`).
 - **Le dossier de réglages de Claude** : celui de `CLAUDE_CONFIG_DIR` s'il n'est pas vide, sinon
-  `.claude` dans le dossier de l'utilisateur. C'est là qu'est `settings.json` (étape 5, « Le
-  réglage »). Ne prends pas l'autre quand `CLAUDE_CONFIG_DIR` est rempli.
+  `.claude` dans le dossier de l'utilisateur. C'est là qu'est `settings.json` (étape 5, « Les
+  réglages »). Ne prends pas l'autre quand `CLAUDE_CONFIG_DIR` est rempli.
 
 Lire le dossier de Chrome ou ce dossier de réglages demande aussi la permission : c'est normal.
 
@@ -83,8 +83,9 @@ Lire le dossier de Chrome ou ce dossier de réglages demande aussi la permission
 4. Le coach : `CLAUDE plugin list`. Il est là si la liste contient `coach-automatisation@tooly-outils`.
 5. Chrome : `ls -d "/Applications/Google Chrome.app"`.
 6. L'extension : `ls -d ~/Library/Application\ Support/Google/Chrome/*/Extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn`.
-7. Le réglage d'autocompaction : lis le fichier de réglages (voir l'étape 5, « Le réglage ») et
-   regarde s'il contient `autoCompactWindow`.
+7. Les deux réglages : lis le fichier de réglages (voir l'étape 5, « Les réglages ») et
+   regarde s'il contient `autoCompactWindow`, et si l'entrée `tooly-outils` de
+   `extraKnownMarketplaces` contient `"autoUpdate": true`.
 
 **Windows :**
 
@@ -96,7 +97,7 @@ Lire le dossier de Chrome ou ce dossier de réglages demande aussi la permission
    plus haut.
 5. L'extension : `Test-Path "<LOCALAPPDATA>\Google\Chrome\User Data\*\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn"`,
    avec le chemin `LOCALAPPDATA` lu plus haut écrit en toutes lettres.
-6. Le réglage d'autocompaction : comme sur Mac.
+6. Les deux réglages : comme sur Mac.
 
 **La version du coach** (Mac et Windows), seulement s'il est déjà là :
 
@@ -206,21 +207,32 @@ seulement après le redémarrage : le coach le vérifiera.
 Le guide illustré de ce geste : https://claude.ai/artifact/Uw6njsQH9pESbLGxv9jkfD#chrome
 (geste 3, « Chrome et l'extension Claude »).
 
-**Le réglage d'autocompaction** (pendant les longues séances, Claude allège la conversation tout
-seul) :
+**Les réglages** : deux clés dans le même fichier. Avec l'autocompaction, Claude allège la
+conversation tout seul pendant les longues séances. Avec la mise à jour automatique, le coach
+reçoit ses nouvelles versions sans repasser par ce guide.
 
 - Le fichier : `settings.json` dans le dossier de réglages trouvé à l'étape 4 (d'ordinaire
   Windows : `C:\Users\<nom>\.claude\settings.json` ; Mac : `~/.claude/settings.json`). Lis-le
   et modifie-le avec tes outils de lecture et d'écriture de fichiers, pas par une commande.
-- Annonce : « J'ajoute un réglage dans tes réglages Claude : la conversation s'allégera toute
-  seule pendant les longues séances. Je ne touche à rien d'autre. »
+- Annonce : « J'ajoute deux réglages dans tes réglages Claude : la conversation s'allégera toute
+  seule pendant les longues séances, et le coach se mettra à jour tout seul. Je ne touche à rien
+  d'autre. » S'il n'en manque qu'un, annonce celui-là seul.
+- N'ajoute que ce qui manque : une clé déjà présente avec la bonne valeur reste telle quelle.
 - Relis-le juste avant d'écrire, même si tu l'as lu à l'étape 4 : l'installation du coach le
   crée ou le modifie (elle y range l'activation du coach). Ce que tu as vu avant n'est plus vrai.
-- Le fichier existe : ajoute ou remplace la seule clé `"autoCompactWindow": 300000` (un nombre,
+- L'autocompaction : ajoute ou remplace la seule clé `"autoCompactWindow": 300000` (un nombre,
   sans guillemets) par une modification ciblée, et garde tout le reste tel quel. Ne réécris
   jamais le fichier entier : tu effacerais l'activation du coach.
-- Il n'existe toujours pas à cette relecture : crée-le avec `{ "autoCompactWindow": 300000 }`.
-- Relis-le ensuite pour vérifier que la clé y est et que le fichier reste du JSON valide.
+- La mise à jour automatique : l'installation du coach a écrit, sous `extraKnownMarketplaces`,
+  une entrée `"tooly-outils"` qui contient `"source"`. Ajoute dans cette entrée, à côté de
+  `"source"`, la clé `"autoUpdate": true` (sans guillemets autour de `true`), par une
+  modification ciblée. Ne change pas `"source"`. Si l'entrée manque, crée-la sous
+  `extraKnownMarketplaces` :
+  `"tooly-outils": { "source": { "source": "github", "repo": "Mario-mto/tooly-outils" }, "autoUpdate": true }`.
+  Cette clé s'écrit après toute commande `plugin marketplace add`, jamais avant : cette commande
+  réécrit l'entrée et efface `"autoUpdate"`.
+- Relis-le ensuite pour vérifier que les deux clés y sont et que le fichier reste du JSON
+  valide.
 - Ne touche jamais au fichier `.claude.json` ni à aucun autre réglage.
 
 ## 6. Revérifie
@@ -230,8 +242,8 @@ preuves, et dis-lui en une ligne ce que chacune a montré.
 
 ## 7. Le redémarrage, une seule fois
 
-Seulement si tu as installé git, Node, le coach ou l'extension, ou mis à jour le coach. (Le
-réglage seul n'en demande pas.) Dis-lui :
+Seulement si tu as installé git, Node, le coach ou l'extension, ou mis à jour le coach. (Les
+réglages seuls n'en demandent pas.) Dis-lui :
 
 - Windows : « Ferme toutes les fenêtres de Chrome. Ferme l'application Claude. Puis regarde près
   de l'horloge, en bas à droite (parfois sous la petite flèche) : si l'icône de Claude y est
@@ -250,10 +262,11 @@ guide illustré : https://claude.ai/artifact/Uw6njsQH9pESbLGxv9jkfD#chrome
 ## Poste déjà prêt
 
 Si l'étape 4 montre que tout est là (git, Node, le coach à la même version que le catalogue,
-Chrome et l'extension), n'installe rien. Si seul le réglage d'autocompaction manque, ajoute-le
-(étape 5, « Le réglage »), sans redémarrage. Le dossier de l'extension ne dit pas si elle est
-branchée : donne-lui quand même les gestes 4 et 5 de « L'extension Claude pour Chrome » (étape
-5), un par message, à confirmer. S'il a dû changer l'un des deux, ajoute au message final :
+Chrome et l'extension), n'installe rien. S'il ne manque que des réglages (l'un des deux ou les
+deux), ajoute-les (étape 5, « Les réglages »), sans redémarrage. Le dossier de
+l'extension ne dit pas si elle est branchée : donne-lui quand même les gestes 4 et 5 de
+« L'extension Claude pour Chrome » (étape 5), un par message, à confirmer. S'il a dû changer
+quelque chose à l'un de ces deux gestes, ajoute au message final :
 « Ouvre une nouvelle conversation de l'onglet Code avant de lancer le coach. » Puis dis :
 
 > Ton poste est prêt : git, Node, le coach et l'extension Chrome sont en place. Pas besoin de
