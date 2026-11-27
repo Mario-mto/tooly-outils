@@ -244,3 +244,22 @@ test('un parcours créé avant le champ page se lit avec page: null', () => {
   assert.equal(json(dossier, 'etat', '--id', id).page, null);
   assert.equal(json(dossier, 'etat').page, null);
 });
+
+test('rouvrir et corriger passent par la CLI', () => {
+  const dossier = dossierNeuf();
+  const { id } = json(dossier, 'nouveau', '--titre', 'Relances', '--porte', 'tache');
+  jusqua(dossier, id, 3);
+  const r = json(dossier, 'rouvrir', '--id', id, '--etape', '1');
+  assert.equal(r.etapeCourante, 1);
+  assert.equal(r.retours.length, 1);
+  assert.equal(json(dossier, 'corriger', '--id', id, '--porte', 'idee').porte, 'idee');
+  assert.equal(json(dossier, 'etat', '--id', id).retours.length, 1);
+});
+
+test('rouvrir hors limites sort une erreur JSON et le code 1', () => {
+  const dossier = dossierNeuf();
+  const { id } = json(dossier, 'nouveau', '--titre', 'Relances', '--porte', 'tache');
+  const e = echec(dossier, 'rouvrir', '--id', id, '--etape', '1');
+  assert.equal(e.code, 1);
+  assert.equal(e.erreur.erreur, 'etape-hors-retour');
+});

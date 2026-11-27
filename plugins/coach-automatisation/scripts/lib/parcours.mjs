@@ -91,6 +91,55 @@ export function validerEtape(p, etape, maintenant, notes) {
   return copie;
 }
 
+// Retour en arrière : les étapes N à la courante moins 1 repassent à faire. Leurs notes, et une
+// livraison pas encore validée, sont gardées dans `retours`. Les concepts ne bougent pas.
+export function rouvrirEtape(p, etape, maintenant) {
+  exigerEnCours(p);
+  if (!Number.isInteger(etape) || etape < 1 || etape >= p.etapeCourante) {
+    throw new ErreurParcours(
+      'etape-hors-retour',
+      `On ne peut pas revenir à l'étape ${etape} : on revient seulement à une étape déjà validée, de 1 à ${p.etapeCourante - 1}. Étape actuelle : ${p.etapeCourante}.`,
+    );
+  }
+  const copie = structuredClone(p);
+  const iso = maintenant.toISOString();
+  const notes = {};
+  for (let k = etape; k < p.etapeCourante; k++) {
+    const e = copie.etapes[String(k)];
+    if (e && e.notes) notes[String(k)] = e.notes;
+    copie.etapes[String(k)] = { statut: 'a-faire', valideeLe: null };
+  }
+  const retour = { de: p.etapeCourante, vers: etape, le: iso, notes };
+  if (copie.livraison) {
+    retour.livraison = copie.livraison;
+    copie.livraison = null;
+  }
+  copie.retours = [...(p.retours ?? []), retour];
+  copie.etapeCourante = etape;
+  copie.majLe = iso;
+  return copie;
+}
+
+// Change le titre ou la porte d'un parcours en cours. L'id ne change jamais : la page et les
+// fichiers en dépendent.
+export function corrigerParcours(p, { titre, porte } = {}, maintenant) {
+  exigerEnCours(p);
+  if (titre === undefined && porte === undefined) {
+    throw new ErreurParcours('correction-vide', 'Rien à corriger : donne un nouveau titre ou une nouvelle porte.');
+  }
+  if (porte !== undefined && !PORTES.includes(porte)) {
+    throw new ErreurParcours('porte-inconnue', `Porte « ${porte} » inconnue. Portes possibles : ${PORTES.join(', ')}.`);
+  }
+  if (titre !== undefined && (!titre.trim() || !enSlug(titre))) {
+    throw new ErreurParcours('titre-manquant', 'Il faut un titre pour le parcours.');
+  }
+  const copie = structuredClone(p);
+  if (titre !== undefined) copie.titre = titre.trim();
+  if (porte !== undefined) copie.porte = porte;
+  copie.majLe = maintenant.toISOString();
+  return copie;
+}
+
 export function noterCarte(p, conceptId, resultat, socle, maintenant) {
   exigerEnCours(p);
   if (!socle.some((c) => c.id === conceptId)) {

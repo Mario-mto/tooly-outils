@@ -63,6 +63,14 @@ p { margin: 0; }
 .etapes li.cur .n { background: var(--jaune); color: #1D2124; }
 .etapes li.done .n { background: var(--sarcelle); color: var(--fond); }
 .etapes li.todo .n { background: var(--surface); color: var(--discret); }
+.etapes .pas { display: flex; align-items: center; gap: 6px; border-radius: 999px; }
+.etapes .pas:hover .n { box-shadow: 0 0 0 3px var(--aqua); }
+.retour { margin-bottom: 4px; }
+.btn.revenir { padding: 8px 16px; font-size: 14px; background: var(--surface-voile); color: var(--sarcelle-f); }
+.confirmer { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--creme); color: var(--creme-txt); }
+.choix-retour { display: flex; gap: 10px; flex-wrap: wrap; }
+.choix-retour .btn:not(.main) { background: var(--surface); color: var(--encre); }
+.sub .btn { padding: 6px 14px; font-size: 14px; background: var(--fond2); color: var(--sarcelle-f); margin-left: 6px; }
 
 .illu { width: 260px; height: 260px; max-width: 100%; margin: 0 auto; background: center / contain no-repeat; animation: flotte 6s ease-in-out infinite; filter: drop-shadow(0 30px 30px rgba(8,111,112,.25)); }
 .illu-analyse { background-image: url("data:image/png;base64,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"); }
@@ -318,26 +326,102 @@ function toutesRepondues(ecran, reponses) {
   return cartesDe(ecran).every((c) => reponseDe(ecran, reponses, c.id));
 }
 
-function contientQuiz(ecran) {
-  return cartesDe(ecran).some((c) => c.type === 'quiz');
-}
-
 function bandeauFait(ecran, reponses) {
   return Boolean(ecran.bandeau && reponseDe(ecran, reponses, `bandeau-${ecran.bandeau.id}`));
 }
 
-// La page sonne le coach une fois par écran (Continuer, bandeau, ou dernière carte d'un écran
-// sans quiz), et en plus sur un quiz raté dont le mot du coach n'est pas encore écrit.
+// Une fois l'écran envoyé (Continuer, bandeau fait, ou retour en arrière demandé), la page
+// attend le coach : plus rien ne se modifie.
+function enAttente(ecran, reponses) {
+  return Boolean(
+    reponseDe(ecran, reponses, 'continuer') || bandeauFait(ecran, reponses) || reponseDe(ecran, reponses, 'revenir'),
+  );
+}
+
+// La page sonne le coach par Continuer, un bandeau fait ou un retour en arrière, et en plus sur
+// un quiz raté dont le mot du coach n'est pas encore écrit. Un choix ou un texte ne sonne
+// jamais : il reste modifiable jusqu'à Continuer.
 function doitSonner(ecran, reponses, evenement) {
   if (!ecran || !evenement) return false;
-  if (evenement.type === 'continuer' || evenement.type === 'bandeau') return true;
+  if (['continuer', 'bandeau', 'revenir'].includes(evenement.type)) return true;
   if (evenement.type !== 'carte') return false;
   const carte = cartesDe(ecran).find((c) => c.id === evenement.carte);
-  if (!carte) return false;
-  if (carte.type === 'quiz') {
-    return evenement.juste === false && ecran.type !== 'accueil' && !carte.motCoach;
+  if (!carte || carte.type !== 'quiz') return false;
+  return evenement.juste === false && ecran.type !== 'accueil' && !carte.motCoach;
+}
+
+// Écrans quittés par un retour en arrière : ils ne sont plus « la question d'avant ».
+// Retour vers l'écran c depuis m : les écrans c à m (c est réaffiché sous un nouveau n).
+// Retour vers l'étape N depuis m : les écrans jusqu'à m qui sont de l'étape N ou après.
+function ecransQuittes(historique, reponses) {
+  const quittes = [];
+  for (const [cle, r] of Object.entries(reponses || {})) {
+    const m = /^(\d+)-revenir$/.exec(cle);
+    if (!m || !r) continue;
+    const depuis = Number(m[1]);
+    if (r.vers === 'ecran') quittes.push((n) => n >= Number(r.cible) && n <= depuis);
+    else if (r.vers === 'etape') quittes.push((n, e) => n <= depuis && etapeDe(e) >= Number(r.etape));
   }
-  return toutesRepondues(ecran, reponses) && !contientQuiz(ecran);
+  return (n, e) => quittes.some((q) => q(n, e));
+}
+
+// Retour en arrière. La question d'avant : l'écran archivé de plus grand n, avant celui-ci, qui
+// a au moins une carte de choix ou de texte (les quiz restent figés), sans repartir en avant :
+// ni écran quitté par un retour, ni étape plus loin que celle-ci, ni étape 0 une fois
+// l'installation passée (elle ne se rouvre pas). Seule exception : depuis l'étape 0, le premier
+// écran (porte et description, étape 1) reste visable. Les clés viennent de la base : des chaînes.
+function cibleRevenir(ecran, historique, reponses) {
+  const n = Number(ecran && ecran.n);
+  const courante = etapeDe(ecran);
+  const quitte = ecransQuittes(historique, reponses);
+  let cible = null;
+  for (const [cle, e] of Object.entries(historique || {})) {
+    if (!e) continue;
+    const m = Number(e.n !== undefined ? e.n : cle);
+    if (!Number.isFinite(m) || m >= n) continue;
+    if (!cartesDe(e).some((c) => c.type !== 'quiz')) continue;
+    const etape = etapeDe(e);
+    if (courante >= 1 && (etape === 0 || etape > courante)) continue;
+    if (quitte(m, e)) continue;
+    if (!cible || m > cible.n) cible = { n: m, etape };
+  }
+  return cible;
+}
+
+// Confirmer avant de revenir quand on repasse une étape validée, ou quand quelque chose est
+// peut-être déjà construit (étape 6 et plus).
+function revenirDemandeConfirmation(ecran, cible) {
+  const e = etapeDe(ecran);
+  return cible.etape < e || ecran.type === 'validee' || e >= 6;
+}
+
+function texteConfirmation(ecran, confirmation) {
+  const c = etapeDe(ecran);
+  const n = confirmation.vers === 'etape'
+    ? Number(confirmation.etape)
+    : Number(confirmation.cible && confirmation.cible.etape);
+  const phrases = [confirmation.vers === 'etape' ? `Revenir à l'étape ${n}, ${NOMS_ETAPES[n]} ?` : 'Revenir à la question d\'avant ?'];
+  const premiere = n + 1;
+  if (c === premiere) phrases.push(`L'étape ${c} sera à refaire.`);
+  else if (c === premiere + 1) phrases.push(`Les étapes ${premiere} et ${c} seront à refaire.`);
+  else if (c > premiere + 1) phrases.push(`Les étapes ${premiere} à ${c} seront à refaire.`);
+  if (c >= 6) phrases.push('Ce qui a été construit sera peut-être à refaire : le coach te dira quoi avant de toucher à quoi que ce soit.');
+  return phrases.join(' ');
+}
+
+const TYPES_RETOUR = ['etape', 'travail', 'validee'];
+
+function peutRevenir(ecran, reponses, ctx) {
+  return !ctx.lecture && !ctx.confirmation && TYPES_RETOUR.includes(ecran.type) && !enAttente(ecran, reponses);
+}
+
+// Le bouton Revenir, ou la confirmation ouverte à sa place.
+function blocRetour(ecran, reponses, ctx) {
+  if (ctx.confirmation && !ctx.lecture && !enAttente(ecran, reponses)) {
+    return `<div class="confirmer" role="group" aria-label="Revenir en arrière"><p>${echapper(texteConfirmation(ecran, ctx.confirmation))}</p><div class="choix-retour"><button class="btn main" data-action="revenir-oui">Oui, j'y retourne</button><button class="btn" data-action="revenir-non">Non, je reste</button></div></div>`;
+  }
+  if (!peutRevenir(ecran, reponses, ctx) || !cibleRevenir(ecran, ctx.historique, reponses)) return '';
+  return '<div class="retour"><button class="btn revenir" data-action="revenir">← Revenir</button></div>';
 }
 
 function etapeDe(ecran) {
@@ -357,13 +441,19 @@ function haut(ecran) {
   return `<header class="haut"><span class="logo" role="img" aria-label="Tooly"></span><div class="parc">${parc}</div></header>`;
 }
 
-function etapes(ecran) {
+// Barre de progression : les étapes cochées, à partir de 1, deviennent des boutons pour y revenir.
+function etapes(ecran, reponses, ctx) {
   const cur = etapeDe(ecran);
+  const cliquable = peutRevenir(ecran, reponses, ctx);
   const items = NOMS_ETAPES.map((nom, i) => {
     const etat = i < cur ? 'done' : i === cur ? 'cur' : 'todo';
     const marque = i < cur ? '✓' : String(i);
     const courant = i === cur ? ' aria-current="step"' : '';
-    return `<li class="${etat}"${courant}><span class="n">${marque}</span><span class="lbl">${echapper(nom)}</span></li>`;
+    const contenu = `<span class="n">${marque}</span><span class="lbl">${echapper(nom)}</span>`;
+    if (cliquable && i >= 1 && i < cur) {
+      return `<li class="${etat}"><button class="pas" data-action="etape" data-etape="${i}" aria-label="${echapper(`Revenir à l'étape ${i}, ${nom}`)}">${contenu}</button></li>`;
+    }
+    return `<li class="${etat}"${courant}>${contenu}</li>`;
   }).join('');
   return `<ol class="etapes" aria-label="Progression">${items}</ol>`;
 }
@@ -404,35 +494,43 @@ function carteQuiz(ecran, carte, rep) {
   return `<section class="carte quiz${repondu ? ' fini' : ''}"><span class="tag">${tag}</span><h2>${echapper(carte.question)}</h2><div class="opts">${options}</div>${suite}</section>`;
 }
 
-function carteChoix(ecran, carte, rep) {
-  const repondu = Boolean(rep);
+// Un choix reste modifiable jusqu'à ce que l'écran soit envoyé (`fige`).
+function carteChoix(ecran, carte, rep, fige) {
   const options = (carte.options || []).map((o, i) => {
     const classes = ['opt'];
-    if (repondu && rep.choix === i) classes.push('choisie');
-    const off = repondu ? ' disabled' : '';
+    if (rep && rep.choix === i) classes.push('choisie');
+    const off = fige ? ' disabled' : '';
     const reco = i === 0 ? '<span class="reco">Recommandé</span>' : '';
     return `<button class="${classes.join(' ')}" data-carte="${echapper(carte.id)}" data-index="${i}"${off}><span class="k">${LETTRES[i] || i + 1}</span><span>${echapper(o.texte)}</span>${reco}</button>`;
   }).join('');
-  return `<section class="carte choix${repondu ? ' fini' : ''}"><span class="tag clair">À toi de choisir</span><h2>${echapper(carte.question)}</h2><div class="opts">${options}</div></section>`;
+  return `<section class="carte choix${fige ? ' fini' : ''}"><span class="tag clair">À toi de choisir</span><h2>${echapper(carte.question)}</h2><div class="opts">${options}</div></section>`;
 }
 
-function carteTexte(ecran, carte, rep) {
+// Un texte enregistré se modifie (bouton Modifier) jusqu'à ce que l'écran soit envoyé.
+function carteTexte(ecran, carte, rep, fige, ctx) {
   const id = echapper(carte.id);
-  const corps = rep
-    ? `<blockquote class="envoye">${echapper(rep.texte)}</blockquote><p class="sub">Envoyé au coach.</p>`
-    : `<textarea id="texte-${id}" data-carte="${id}" rows="4" placeholder="Écris ici, comme tu parlerais à un collègue."></textarea><button class="btn main" data-action="envoyer" data-carte="${id}">Envoyer</button>`;
+  const modifiable = !fige && !ctx.lecture;
+  let corps;
+  if (!rep || (modifiable && ctx.edition[carte.id])) {
+    corps = `<textarea id="texte-${id}" data-carte="${id}" rows="4" placeholder="Écris ici, comme tu parlerais à un collègue.">${rep ? echapper(rep.texte) : ''}</textarea><button class="btn main" data-action="envoyer" data-carte="${id}">Enregistrer</button>`;
+  } else if (modifiable) {
+    corps = `<blockquote class="envoye">${echapper(rep.texte)}</blockquote><p class="sub">Noté. Tu peux encore le changer avant de continuer. <button class="btn" data-action="modifier" data-carte="${id}">Modifier</button></p>`;
+  } else {
+    corps = `<blockquote class="envoye">${echapper(rep.texte)}</blockquote><p class="sub">Envoyé au coach.</p>`;
+  }
   return `<section class="carte texte"><span class="tag clair">À toi d'écrire</span><h2><label for="texte-${id}">${echapper(carte.question)}</label></h2>${corps}</section>`;
 }
 
-function carte(ecran, c, reponses) {
+function carte(ecran, c, reponses, ctx) {
   const rep = reponseDe(ecran, reponses, c.id);
+  const fige = enAttente(ecran, reponses) || Boolean(ctx.confirmation);
   if (c.type === 'quiz') return carteQuiz(ecran, c, rep);
-  if (c.type === 'texte') return carteTexte(ecran, c, rep);
-  return carteChoix(ecran, c, rep);
+  if (c.type === 'texte') return carteTexte(ecran, c, rep, fige, ctx);
+  return carteChoix(ecran, c, rep, fige);
 }
 
-function cartes(ecran, reponses) {
-  return cartesDe(ecran).map((c) => carte(ecran, c, reponses)).join('');
+function cartes(ecran, reponses, ctx) {
+  return cartesDe(ecran).map((c) => carte(ecran, c, reponses, ctx)).join('');
 }
 
 function attenteCoach() {
@@ -444,14 +542,14 @@ function boutonContinuer(libelle) {
 }
 
 // Bas de la zone principale : Continuer, ou l'attente du coach une fois qu'on l'a sonné.
-function suite(ecran, reponses) {
-  const continue_ = Boolean(reponseDe(ecran, reponses, 'continuer'));
+// Pas de Continuer pendant une confirmation ouverte, ni tant qu'un texte est en modification :
+// l'écran partirait avec l'ancienne réponse.
+function suite(ecran, reponses, ctx) {
   const nb = cartesDe(ecran).length;
   const toutes = toutesRepondues(ecran, reponses);
-  if (continue_ || bandeauFait(ecran, reponses) || (nb > 0 && toutes && !contientQuiz(ecran))) {
-    return attenteCoach();
-  }
-  if (ecran.bandeau) return '';
+  if (enAttente(ecran, reponses)) return attenteCoach();
+  if (ecran.bandeau || ctx.confirmation) return '';
+  if (cartesDe(ecran).some((c) => ctx.edition[c.id])) return '';
   if (nb === 0 || toutes) return boutonContinuer('Continuer →');
   return '';
 }
@@ -496,31 +594,31 @@ function blocResume(texte) {
 // Continuer ni de C'est fait : personne n'écoute avant la reprise, qui réécrit l'écran.
 const COULEURS = ['jaune', 'aqua', 'rose'];
 
-function rendreRelance(ecran, reponses) {
+function rendreRelance(ecran, reponses, ctx) {
   const commandes = Array.isArray(ecran.commandes) ? ecran.commandes : [];
   const liste = commandes.map((c, i) => `<li><span class="ic ${COULEURS[i % 3]}">${i + 1}</span><div><p>${avecLiens(c.texte)}</p>${aTaper(c.aTaper)}</div></li>`).join('');
   const corps = `${haut(ecran)}<div class="attente relance">${illustration('formation')}<span class="tag">À faire dans la fenêtre de Claude Code</span><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p><ol class="relance-liste">${liste}</ol><p class="lead">Ta progression est sauvegardée. Garde cette page ouverte : quand le coach revient, elle reprend toute seule.</p><p class="rappel">Pour voir où tu en es à tout moment, tape ${aTaper('/coach-automatisation:progression')}</p>${blocResume(ecran.resume)}</div>`;
   return enveloppe(ecran, 'relance', corps, reponses);
 }
 
-function rendreAccueil(ecran, reponses) {
+function rendreAccueil(ecran, reponses, ctx) {
   const fini = toutesRepondues(ecran, reponses) && cartesDe(ecran).length > 0;
   const promesse = fini
     ? `<div class="promesse"><div><span class="ic jaune">1</span>Aujourd'hui, on en récupère une.</div><div><span class="ic aqua">2</span>Je construis, toi tu comprends pourquoi.</div><div><span class="ic rose">3</span>Tu repars avec l'outil et le savoir-faire.</div></div>`
     : '';
   const bas = fini ? (reponseDe(ecran, reponses, 'continuer') ? attenteCoach() : boutonContinuer('On commence →')) : '';
-  const corps = `${haut(ecran)}<div class="accueil"><div><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p>${cartes(ecran, reponses)}${promesse}${bas}</div>${illustration('formation')}</div>`;
+  const corps = `${haut(ecran)}<div class="accueil"><div><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p>${cartes(ecran, reponses, ctx)}${promesse}${bas}</div>${illustration('formation')}</div>`;
   return enveloppe(ecran, 'accueil', corps, reponses);
 }
 
-function rendreEtape(ecran, reponses) {
+function rendreEtape(ecran, reponses, ctx) {
   const e = etapeDe(ecran);
   const cote = `<aside class="cote">${illustration(ILLUSTRATIONS[e])}<div class="surtitre">Étape ${e} sur 8 · ${echapper(NOMS_ETAPES[e])}</div><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p></aside>`;
-  const principal = `<div class="principal">${pourTaTache(ecran)}${cartes(ecran, reponses)}${suite(ecran, reponses)}</div>`;
-  return enveloppe(ecran, 'etape', `${haut(ecran)}${etapes(ecran)}<div class="grille">${cote}${principal}</div>`, reponses);
+  const principal = `<div class="principal">${blocRetour(ecran, reponses, ctx)}${pourTaTache(ecran)}${cartes(ecran, reponses, ctx)}${suite(ecran, reponses, ctx)}</div>`;
+  return enveloppe(ecran, 'etape', `${haut(ecran)}${etapes(ecran, reponses, ctx)}<div class="grille">${cote}${principal}</div>`, reponses);
 }
 
-function rendreTravail(ecran, reponses) {
+function rendreTravail(ecran, reponses, ctx) {
   const e = etapeDe(ecran);
   const chrome = e === 6
     ? '<div class="chrome"><div class="oeil" aria-hidden="true">👀</div><div><b>Ouvre ton onglet Chrome.</b><br><span>Je n\'y tape jamais de mot de passe. Si on t\'en demande un, c\'est toi qui le tapes.</span></div></div>'
@@ -536,11 +634,11 @@ function rendreTravail(ecran, reponses) {
       : '<span class="pill">Tu te souviens ?</span>';
     return `<section class="carte">${entete}<h3>${echapper(l.label)}</h3><p>${avecLiens(l.valeur)}</p></section>`;
   }).join('');
-  const gauche = `<div><span class="tag">Étape ${e} · ${echapper(NOMS_ETAPES[e])}</span><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p>${chrome}<ol class="todo">${lignes}</ol>${cartes(ecran, reponses)}${cartesDe(ecran).length ? suite(ecran, reponses) : ''}</div>`;
-  return enveloppe(ecran, 'travail', `${haut(ecran)}${etapes(ecran)}<div class="travail">${gauche}<div class="notes">${notes}</div></div>`, reponses);
+  const gauche = `<div>${blocRetour(ecran, reponses, ctx)}<span class="tag">Étape ${e} · ${echapper(NOMS_ETAPES[e])}</span><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p>${chrome}<ol class="todo">${lignes}</ol>${cartes(ecran, reponses, ctx)}${cartesDe(ecran).length ? suite(ecran, reponses, ctx) : ''}</div>`;
+  return enveloppe(ecran, 'travail', `${haut(ecran)}${etapes(ecran, reponses, ctx)}<div class="travail">${gauche}<div class="notes">${notes}</div></div>`, reponses);
 }
 
-function rendreValidee(ecran, reponses) {
+function rendreValidee(ecran, reponses, ctx) {
   const e = etapeDe(ecran);
   const v = ecran.validee || { concepts: [], suivante: null };
   const appris = (v.concepts || []).map((c) => {
@@ -552,12 +650,12 @@ function rendreValidee(ecran, reponses) {
   const suivante = v.suivante
     ? `<div class="ensuite">Ensuite<b>Étape ${Math.min(e + 1, 8)} · ${echapper(v.suivante)}</b></div>`
     : '';
-  const bouton = reponseDe(ecran, reponses, 'continuer') ? attenteCoach() : '<button class="btn main" data-action="continuer">Continuer →</button>';
-  const corps = `${haut(ecran)}<div class="victoire"><div class="confettis" aria-hidden="true"></div><div class="badge" aria-hidden="true">✓</div><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p><div class="appris">${appris}</div><div class="barre">${suivante}<div class="piste"><div class="rempli" style="--de:${de}%;--a:${a}%"></div></div>${bouton}</div></div>`;
+  const bouton = enAttente(ecran, reponses) ? attenteCoach() : ctx.confirmation ? '' : '<button class="btn main" data-action="continuer">Continuer →</button>';
+  const corps = `${haut(ecran)}<div class="victoire"><div class="confettis" aria-hidden="true"></div><div class="badge" aria-hidden="true">✓</div><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p><div class="appris">${appris}</div>${blocRetour(ecran, reponses, ctx)}<div class="barre">${suivante}<div class="piste"><div class="rempli" style="--de:${de}%;--a:${a}%"></div></div>${bouton}</div></div>`;
   return enveloppe(ecran, 'validee', corps, reponses);
 }
 
-function rendreFin(ecran, reponses) {
+function rendreFin(ecran, reponses, ctx) {
   const f = ecran.fin || { construit: null, concepts: [], resume: '' };
   const construit = Array.isArray(f.construit)
     ? `<section class="carte"><h2>Ce que tu as construit</h2><div class="faits">${f.construit.map((l) => `<div><b>${echapper(l.label)}</b>${echapper(l.valeur)}</div>`).join('')}</div><div class="semaine"><div class="cal">+7</div><div><b>Rendez-vous dans 7 jours.</b> Relance le coach et dis-moi si ça a bien marché : c'est ce qui fait compter ton automatisation.</div></div></section>`
@@ -567,7 +665,7 @@ function rendreFin(ecran, reponses) {
   const liste = concepts.map((c) => `<span${c.statut === 'a-revoir' ? ' class="rev"' : ''}>${echapper(c.nom)}</span>`).join('');
   const appris = `<section class="carte"><h2>Ce que tu as appris</h2><div class="score"><span class="nb">${acquis}</span><span>concepts sur ${concepts.length} acquis</span></div><div class="concepts">${liste}</div></section>`;
   const resume = blocResume(f.resume);
-  const corps = `${haut(ecran)}<div class="fin"><div class="tete">${illustration('implementation')}<div><span class="tag">Parcours terminé</span><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p></div></div>${construit}${appris}${resume}<div class="fin-cartes">${cartes(ecran, reponses)}${cartesDe(ecran).length ? suite(ecran, reponses) : ''}</div></div>`;
+  const corps = `${haut(ecran)}<div class="fin"><div class="tete">${illustration('implementation')}<div><span class="tag">Parcours terminé</span><h1>${echapper(ecran.titre)}</h1><p class="lead">${avecLiens(ecran.explication)}</p></div></div>${construit}${appris}${resume}<div class="fin-cartes">${cartes(ecran, reponses, ctx)}${cartesDe(ecran).length ? suite(ecran, reponses, ctx) : ''}</div></div>`;
   return enveloppe(ecran, 'fin', corps, reponses);
 }
 
@@ -580,10 +678,12 @@ const RENDUS = {
   relance: rendreRelance,
 };
 
-function rendreEcran(ecran, reponses) {
+// contexte : { historique: { [n]: écran archivé }, lecture, confirmation, edition: { [carte]: true } }.
+function rendreEcran(ecran, reponses, contexte = {}) {
   const rendu = ecran && RENDUS[ecran.type];
   if (!rendu) return rendreAttente();
-  return rendu(ecran, reponses || {});
+  const ctx = { historique: {}, lecture: false, confirmation: null, edition: {}, ...contexte };
+  return rendu(ecran, reponses || {}, ctx);
 }
 
 
@@ -610,6 +710,10 @@ function rendreEcran(ecran, reponses) {
   let threadId = null;
   let minuterie = null;
   let lecture = false;
+  // Retour en arrière : écrans archivés (ecrans/<n>), confirmation ouverte, textes en cours de modification.
+  let historique = {};
+  let confirmation = null;
+  let edition = {};
 
   let actionAlerte = null;
   function alerte(texte, bouton, action) {
@@ -622,7 +726,7 @@ function rendreEcran(ecran, reponses) {
   function cacherAlerte() { boiteAlerte.hidden = true; }
 
   function dessiner() {
-    const html = rendreEcran(ecran, reponses);
+    const html = rendreEcran(ecran, reponses, { historique, lecture, confirmation, edition });
     if (html === dernierHtml) return;
     const saisies = {};
     zone.querySelectorAll('textarea[id]').forEach((t) => { saisies[t.id] = t.value; });
@@ -722,6 +826,16 @@ function rendreEcran(ecran, reponses) {
     await ecriture;
   }
 
+  // Le retour part dans le clic : l'envoi au coach exige un geste récent.
+  function envoyerRetour(donnees) {
+    confirmation = null;
+    return repondre(`${nAffiche}-revenir`, donnees, { type: 'revenir' });
+  }
+
+  function donneesRetour(c) {
+    return c.vers === 'etape' ? { vers: 'etape', etape: c.etape } : { vers: 'ecran', cible: c.cible.n };
+  }
+
   async function copier(bouton) {
     const texte = bouton.dataset.texte || '';
     try {
@@ -751,12 +865,30 @@ function rendreEcran(ecran, reponses) {
       return;
     }
     const action = cible.dataset.action;
-    if (action === 'envoyer') {
+    if (action === 'revenir') {
+      const vise = cibleRevenir(ecran, historique, reponses);
+      if (!vise) return;
+      if (revenirDemandeConfirmation(ecran, vise)) { confirmation = { vers: 'ecran', cible: vise }; dessiner(); }
+      else envoyerRetour({ vers: 'ecran', cible: vise.n });
+    } else if (action === 'etape') {
+      confirmation = { vers: 'etape', etape: Number(cible.dataset.etape) };
+      dessiner();
+    } else if (action === 'revenir-oui') {
+      if (confirmation) envoyerRetour(donneesRetour(confirmation));
+    } else if (action === 'revenir-non') {
+      confirmation = null;
+      dessiner();
+    } else if (action === 'modifier') {
+      edition = { ...edition, [cible.dataset.carte]: true };
+      dessiner();
+    } else if (action === 'envoyer') {
       const champ = document.getElementById(`texte-${cible.dataset.carte}`);
       const texte = champ ? champ.value.trim() : '';
       if (!texte) { if (champ) champ.focus(); return; }
+      edition = { ...edition, [cible.dataset.carte]: false };
       repondre(`${n}-${cible.dataset.carte}`, { carte: cible.dataset.carte, choix: null, texte, juste: null }, { type: 'carte', carte: cible.dataset.carte });
     } else if (action === 'continuer') {
+      confirmation = null;
       repondre(`${n}-continuer`, { continuer: true }, { type: 'continuer' });
     } else if (action === 'bandeau') {
       repondre(`${n}-bandeau-${cible.dataset.bandeau}`, { bandeau: cible.dataset.bandeau, fait: true }, { type: 'bandeau' });
@@ -803,10 +935,20 @@ function rendreEcran(ecran, reponses) {
       if (n < nAffiche) return;
       clearTimeout(minuterie);
       cacherAlerte();
+      if (n !== nAffiche) { confirmation = null; edition = {}; }
+      if (!historique[n] && !lecture) db.doc(`ecrans/${n}`).set(d).catch(() => {});
+      historique = { ...historique, [n]: d };
       nAffiche = n;
       ecran = d;
       dessiner();
     }, () => alerte(PLAN_B));
+    // Après un rechargement (ou en lecture), l'historique des écrans revient de la base.
+    db.collection('ecrans').onSnapshot((qs) => {
+      const lus = {};
+      qs.docs.forEach((doc) => { lus[doc.id] = doc.data(); });
+      historique = { ...lus, ...historique };
+      dessiner();
+    }, () => {});
     db.collection('reponses').onSnapshot((qs) => {
       const lues = {};
       qs.docs.forEach((doc) => { lues[doc.id] = doc.data(); });

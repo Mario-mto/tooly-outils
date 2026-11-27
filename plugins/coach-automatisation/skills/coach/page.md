@@ -88,8 +88,11 @@ avec une ligne dans la fenêtre (« C'est sur ta page. ») : sa réponse te rév
 
 Une notification de commentaire « Page du coach : réponse envoyée (écran n) » arrive : ne réponds pas dans le fil.
 D'abord `ArtifactData` `get` `coach`/`ecran` : si son `n` dépasse celui de la notification, elle
-est déjà traitée (double clic, renvoi) ; termine ton tour sans rien écrire. Sinon, `update` du
-même `n` avec `vu` = l'heure : la page sait que tu as reçu et ne parle pas de silence pendant
+est déjà traitée (double clic, renvoi). Avant de l'ignorer, cherche `reponses/<n>-revenir` (le
+`n` de la notification) : il a pu cliquer « Revenir » pendant que tu écrivais l'écran suivant,
+par exemple sur un écran `travail`. S'il existe et que tu ne l'as pas encore traité, traite-le
+(entrée **Revenir** ci-dessous) ; sinon, termine ton tour sans rien écrire. Si son `n` est celui
+de la notification : `update` du même `n` avec `vu` = l'heure : la page sait que tu as reçu et ne parle pas de silence pendant
 que tu travailles. Puis lis `ArtifactData` `query` sur `reponses` avec `where` `[["ecran", "==", n]]`. Documents :
 `<n>-<carte>` (`choix` = index de l'option, `texte`, `juste` pour un quiz), `<n>-continuer`,
 `<n>-bandeau-<id>`. La page te sonne dans ces cas :
@@ -99,10 +102,15 @@ que tu travailles. Puis lis `ArtifactData` `query` sur `reponses` avec `where` `
   angle que `expliqueFausse`. Puis termine ton tour.
 - **Continuer** : note chaque quiz de l'écran avec `carte` (`juste` donne `reussi` ou `rate`),
   une seule fois par quiz ; lis aussi ses choix et textes (« On valide » ou « Je veux revoir un
-  point ») et suis-les ; puis l'écran suivant (deuxième essai sur un concept raté, selon
-  `cartes.md`).
-- **Choix ou texte** qui complète un écran sans quiz : traite la réponse comme celle d'une carte
-  du terminal, puis l'écran suivant.
+  point ») et suis-les. Il a pu changer d'avis avant de continuer : seule compte la réponse
+  enregistrée, lue au moment du réveil. Puis l'écran suivant (deuxième essai sur un concept
+  raté, selon `cartes.md`). Tout écran avec des cartes se termine par Continuer : un choix ou
+  un texte ne te réveille jamais seul.
+- **Revenir** (document `<n>-revenir`) : `{ vers: "ecran", cible }` ramène à l'écran `cible`,
+  `{ vers: "etape", etape }` au début d'une étape. Pour un écran : `ArtifactData` `get`
+  `ecrans/<cible>` (la page y copie chaque écran qu'elle reçoit) et `query` sur `reponses` avec
+  `where` `[["ecran", "==", cible]]` pour retrouver sa réponse d'alors. Puis suis `SKILL.md`,
+  « Revenir en arrière » : l'écran revient comme un nouvel écran, `n` augmenté.
 - **Bandeau fait** : vérifie ce qui devait être fait, puis l'écran suivant.
 
 Un message qu'il tape dans la fenêtre de Claude Code passe toujours avant la page.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rendreEcran, echapper, doitSonner, NOMS_ETAPES } from '../page/rendu.mjs';
+import { rendreEcran, echapper, doitSonner, NOMS_ETAPES, cibleRevenir, revenirDemandeConfirmation, enAttente, texteConfirmation } from '../page/rendu.mjs';
 import { ACCUEIL, ETAPE, TRAVAIL, BANDEAU, VALIDEE, FIN, ATTENTE, RELANCE, QUIZ, CHOIX, TEXTE } from './ecrans-exemples.mjs';
 
 const TIRET_LONG = '\u2014';
@@ -171,15 +171,12 @@ test('doitSonner : pas de mot du coach à l\'accueil ni s\'il est déjà écrit'
   assert.equal(doitSonner(ecrit, reponse(ecrit, 'quiz-valeur', { choix: 0, juste: false }), { type: 'carte', carte: 'quiz-valeur', juste: false }), false);
 });
 
-test('doitSonner : un choix ou un texte sonne quand il complète un écran sans quiz', () => {
+test("doitSonner : un choix ou un texte ne sonne plus, Continuer et Revenir sonnent", () => {
   const ecran = { ...ETAPE, cartes: [CHOIX, TEXTE] };
-  const un = reponse(ecran, 'temps', { choix: 0 });
-  assert.equal(doitSonner(ecran, un, { type: 'carte', carte: 'temps' }), false);
-  const deux = { ...un, ...reponse(ecran, 'description', { texte: 'ma tâche' }) };
-  assert.equal(doitSonner(ecran, deux, { type: 'carte', carte: 'description' }), true);
-  const avecQuiz = { ...ETAPE, cartes: [QUIZ, CHOIX] };
-  const tout = { ...reponse(avecQuiz, 'quiz-valeur', { choix: 1, juste: true }), ...reponse(avecQuiz, 'temps', { choix: 0 }) };
-  assert.equal(doitSonner(avecQuiz, tout, { type: 'carte', carte: 'temps' }), false);
+  const deux = { ...reponse(ecran, 'temps', { choix: 0 }), ...reponse(ecran, 'description', { texte: 'ma tâche' }) };
+  assert.equal(doitSonner(ecran, deux, { type: 'carte', carte: 'description' }), false);
+  assert.equal(doitSonner(ecran, deux, { type: 'continuer' }), true);
+  assert.equal(doitSonner(ecran, deux, { type: 'revenir' }), true);
 });
 
 const LIEN = 'https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn';
@@ -234,4 +231,119 @@ test('le résumé pour Mario dit de le coller dans un message Cliq, à la fin co
   assert.ok(pause.includes('data-texte="Parcours : &lt;b&gt;test&lt;/b&gt;"'));
   assert.ok(!rendreEcran(RELANCE, {}).includes('Le résumé pour Mario'));
   assert.ok(!rendreEcran({ ...RELANCE, resume: null }, {}).includes('Le résumé pour Mario'));
+});
+
+const avecCartes = (n, etape, cartes) => ({ ...ETAPE, n, parcours: { ...ETAPE.parcours, etape }, cartes });
+const HISTO = { 5: avecCartes(5, 2, [CHOIX]), 6: avecCartes(6, 2, [QUIZ]), 7: { ...TRAVAIL, n: 7, cartes: [] } };
+
+test('un choix reste modifiable et Continuer apparaît une fois tout répondu', () => {
+  const ecran = { ...ETAPE, cartes: [CHOIX] };
+  const html = rendreEcran(ecran, reponse(ecran, 'temps', { choix: 1 }));
+  assert.ok(!/data-carte="temps"[^>]*disabled/.test(html));
+  assert.ok(html.includes('data-action="continuer"'));
+});
+
+test('après Continuer, le choix se fige et le coach prépare la suite', () => {
+  const ecran = { ...ETAPE, cartes: [CHOIX] };
+  const html = rendreEcran(ecran, { ...reponse(ecran, 'temps', { choix: 1 }), ...reponse(ecran, 'continuer', { continuer: true }) });
+  assert.match(html, /data-carte="temps"[^>]*disabled/);
+  assert.match(html, /prépare la suite/);
+});
+
+test('cibleRevenir saute les quiz et les écrans sans cartes, et lit des clés en chaînes', () => {
+  const ecran = avecCartes(8, 3, [CHOIX]);
+  assert.deepEqual(cibleRevenir(ecran, HISTO), { n: 5, etape: 2 });
+  assert.deepEqual(cibleRevenir(ecran, { '5': HISTO[5] }), { n: 5, etape: 2 });
+  assert.equal(cibleRevenir(avecCartes(5, 2, [CHOIX]), HISTO), null);
+});
+
+test('revenirDemandeConfirmation : étape passée, écran validé, ou étape 6 et plus', () => {
+  assert.equal(revenirDemandeConfirmation(avecCartes(8, 2, [CHOIX]), { n: 5, etape: 2 }), false);
+  assert.equal(revenirDemandeConfirmation(avecCartes(8, 3, [CHOIX]), { n: 5, etape: 2 }), true);
+  assert.equal(revenirDemandeConfirmation({ ...VALIDEE, n: 8 }, { n: 5, etape: 3 }), true);
+  assert.equal(revenirDemandeConfirmation(avecCartes(8, 6, [CHOIX]), { n: 5, etape: 6 }), true);
+});
+
+test('Revenir apparaît avec une cible, jamais en lecture, en attente ou sans cible', () => {
+  const ecran = avecCartes(8, 3, [CHOIX]);
+  assert.ok(rendreEcran(ecran, {}, { historique: HISTO }).includes('data-action="revenir"'));
+  assert.ok(!rendreEcran(ecran, {}, { historique: HISTO, lecture: true }).includes('data-action="revenir"'));
+  assert.ok(!rendreEcran(ecran, reponse(ecran, 'revenir', { vers: 'ecran', cible: 5 }), { historique: HISTO }).includes('data-action="revenir"'));
+  assert.ok(!rendreEcran(ecran, {}, { historique: {} }).includes('data-action="revenir"'));
+});
+
+test('la barre rend cliquables les étapes cochées à partir de 1, pas en lecture', () => {
+  const ecran = avecCartes(8, 4, [CHOIX]);
+  const html = rendreEcran(ecran, {}, { historique: HISTO });
+  for (const i of [1, 2, 3]) assert.ok(html.includes(`data-action="etape" data-etape="${i}"`));
+  assert.ok(!html.includes('data-etape="0"'));
+  assert.ok(!html.includes('data-etape="4"'));
+  assert.ok(!rendreEcran(ecran, {}, { historique: HISTO, lecture: true }).includes('data-action="etape"'));
+});
+
+test('la confirmation dit ce qui sera à refaire, sans fenêtre du navigateur', () => {
+  const a4 = avecCartes(8, 4, [CHOIX]);
+  assert.equal(texteConfirmation(a4, { vers: 'etape', etape: 2 }), "Revenir à l'étape 2, Décrire ? Les étapes 3 et 4 seront à refaire.");
+  assert.match(texteConfirmation(avecCartes(8, 7, []), { vers: 'etape', etape: 2 }), /^Revenir à l'étape 2, Décrire \? Les étapes 3 à 7 seront à refaire\. Ce qui a été construit/);
+  assert.equal(texteConfirmation({ ...VALIDEE, n: 8 }, { vers: 'ecran', cible: { n: 5, etape: 3 } }), "Revenir à la question d'avant ?");
+  const html = rendreEcran(a4, {}, { historique: HISTO, confirmation: { vers: 'etape', etape: 2 } });
+  assert.ok(html.includes('data-action="revenir-oui"') && html.includes('data-action="revenir-non"'));
+  assert.ok(!html.includes('data-action="revenir"'));
+});
+
+test('un texte envoyé se modifie, prérempli et échappé', () => {
+  const ecran = { ...ETAPE, cartes: [TEXTE] };
+  const rep = reponse(ecran, 'description', { texte: 'a < b & "c"' });
+  assert.ok(rendreEcran(ecran, rep).includes('data-action="modifier" data-carte="description"'));
+  const edit = rendreEcran(ecran, rep, { edition: { description: true } });
+  assert.ok(edit.includes('<textarea'));
+  assert.ok(edit.includes('a &lt; b &amp; &quot;c&quot;'));
+  assert.ok(!rendreEcran(ecran, rep, { lecture: true }).includes('data-action="modifier"'));
+});
+
+test('enAttente : Continuer, bandeau fait ou Revenir', () => {
+  const ecran = { ...ETAPE, cartes: [CHOIX] };
+  assert.equal(enAttente(ecran, {}), false);
+  assert.equal(enAttente(ecran, reponse(ecran, 'continuer', { continuer: true })), true);
+  assert.equal(enAttente(ecran, reponse(ecran, 'revenir', { vers: 'etape', etape: 1 })), true);
+});
+
+test("après un retour par la barre, Revenir ne repart jamais en avant", () => {
+  const histo = { 18: avecCartes(18, 3, [CHOIX]), 20: avecCartes(20, 4, [CHOIX]), 21: avecCartes(21, 2, [CHOIX]) };
+  const reps = reponse(histo[20], 'revenir', { vers: 'etape', etape: 2 });
+  assert.equal(cibleRevenir(avecCartes(21, 2, [CHOIX]), histo, reps), null);
+  const avecAvant = { ...histo, 15: avecCartes(15, 1, [CHOIX]) };
+  assert.deepEqual(cibleRevenir(avecCartes(21, 2, [CHOIX]), avecAvant, reps), { n: 15, etape: 1 });
+});
+
+test("après un retour d'une question, Revenir remonte plus haut au lieu d'osciller", () => {
+  const histo = { 4: avecCartes(4, 2, [CHOIX]), 5: avecCartes(5, 2, [CHOIX]), 6: avecCartes(6, 2, [CHOIX]) };
+  const reps = reponse(histo[6], 'revenir', { vers: 'ecran', cible: 5 });
+  assert.deepEqual(cibleRevenir(avecCartes(7, 2, [CHOIX]), histo, reps), { n: 4, etape: 2 });
+});
+
+test("Revenir ne vise jamais un écran de l'étape 0 une fois l'installation passée", () => {
+  const histo = { 2: avecCartes(2, 1, [CHOIX]), 4: avecCartes(4, 0, [CHOIX]) };
+  assert.deepEqual(cibleRevenir(avecCartes(6, 1, [CHOIX]), histo, {}), { n: 2, etape: 1 });
+  assert.deepEqual(cibleRevenir(avecCartes(5, 0, [CHOIX]), { 2: histo[2] }, {}), { n: 2, etape: 1 }, "depuis l'étape 0, le premier écran reste visable");
+});
+
+test('confirmation ouverte : ni Continuer, ni carte modifiable', () => {
+  const ecran = avecCartes(8, 4, [CHOIX]);
+  const html = rendreEcran(ecran, reponse(ecran, 'temps', { choix: 0 }), { historique: HISTO, confirmation: { vers: 'etape', etape: 2 } });
+  assert.ok(!html.includes('data-action="continuer"'));
+  assert.match(html, /data-carte="temps"[^>]*disabled/);
+});
+
+test('écran déjà envoyé : pas de confirmation, même ouverte', () => {
+  const ecran = avecCartes(8, 4, [CHOIX]);
+  const envoye = { ...reponse(ecran, 'temps', { choix: 0 }), ...reponse(ecran, 'continuer', { continuer: true }) };
+  assert.ok(!rendreEcran(ecran, envoye, { historique: HISTO, confirmation: { vers: 'etape', etape: 2 } }).includes('data-action="revenir-oui"'));
+});
+
+test("un texte en cours de modification cache Continuer jusqu'à Enregistrer", () => {
+  const ecran = { ...ETAPE, cartes: [TEXTE] };
+  const rep = reponse(ecran, 'description', { texte: 'ancien' });
+  assert.ok(rendreEcran(ecran, rep).includes('data-action="continuer"'));
+  assert.ok(!rendreEcran(ecran, rep, { edition: { description: true } }).includes('data-action="continuer"'));
 });

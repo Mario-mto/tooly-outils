@@ -8,6 +8,8 @@ import {
   noterCarte,
   arreter,
   enregistrerPage,
+  rouvrirEtape,
+  corrigerParcours,
 } from '../scripts/lib/parcours.mjs';
 
 const socle = JSON.parse(readFileSync(new URL('../socle.json', import.meta.url), 'utf8'));
@@ -181,4 +183,63 @@ test('enregistrerPage refuse une adresse qui ne commence pas par https://claude.
 
 test('creerParcours démarre sans page', () => {
   assert.equal(nouveau().page, null);
+});
+
+test("rouvrirEtape remet les étapes N à la courante moins 1 à faire et garde les notes", () => {
+  let p = nouveau();
+  p = validerEtape(p, 1, LE_19, 'porte tache');
+  p = validerEtape(p, 2, LE_19, 'rapport du lundi');
+  p = validerEtape(p, 3, LE_19, '22 h par an');
+  const r = rouvrirEtape(p, 2, LE_20);
+  assert.equal(r.etapeCourante, 2);
+  assert.deepEqual(r.etapes['2'], { statut: 'a-faire', valideeLe: null });
+  assert.deepEqual(r.etapes['3'], { statut: 'a-faire', valideeLe: null });
+  assert.equal(r.etapes['1'].statut, 'validee');
+  assert.deepEqual(r.retours, [{ de: 4, vers: 2, le: LE_20.toISOString(), notes: { 2: 'rapport du lundi', 3: '22 h par an' } }]);
+  assert.equal(r.statut, 'en-cours');
+  assert.equal(p.etapeCourante, 4, "l'original n'est pas modifié");
+});
+
+test('rouvrirEtape ne touche pas aux concepts', () => {
+  let p = jusqua(nouveau(), 3);
+  p = noterCarte(p, socle[0].id, 'reussi', socle, LE_19);
+  assert.deepEqual(rouvrirEtape(p, 1, LE_20).concepts, p.concepts);
+});
+
+test('rouvrirEtape range une livraison pas encore validée dans le retour', () => {
+  const p = { ...jusqua(nouveau(), 8), livraison: { forme: 'flux-zoho', declencheur: 'lundi 8 h', fiche: 'f.md', livreLe: LE_19.toISOString(), fonctionnementConfirmeLe: null } };
+  const r = rouvrirEtape(p, 7, LE_20);
+  assert.equal(r.livraison, null);
+  assert.equal(r.retours[0].livraison.forme, 'flux-zoho');
+});
+
+test('rouvrirEtape marche sur un parcours sans champ retours', () => {
+  const p = jusqua(nouveau(), 3);
+  delete p.retours;
+  assert.equal(rouvrirEtape(p, 2, LE_20).retours.length, 1);
+});
+
+test('rouvrirEtape refuse 0, la courante, au-delà, et un parcours clos', () => {
+  const p = jusqua(nouveau({ installationRequise: true }), 3);
+  attendErreur(() => rouvrirEtape(p, 0, LE_20), 'etape-hors-retour');
+  attendErreur(() => rouvrirEtape(p, 3, LE_20), 'etape-hors-retour');
+  attendErreur(() => rouvrirEtape(p, 5, LE_20), 'etape-hors-retour');
+  attendErreur(() => rouvrirEtape(arreter(p, 'pas rentable', LE_19), 1, LE_20), 'parcours-clos');
+});
+
+test('corrigerParcours change titre et porte sans toucher id ni étapes', () => {
+  const p = jusqua(nouveau(), 2);
+  const r = corrigerParcours(p, { titre: '  Relances clients ', porte: 'idee' }, LE_20);
+  assert.equal(r.titre, 'Relances clients');
+  assert.equal(r.porte, 'idee');
+  assert.equal(r.id, p.id);
+  assert.deepEqual(r.etapes, p.etapes);
+  assert.equal(r.majLe, LE_20.toISOString());
+});
+
+test('corrigerParcours refuse une correction vide, une porte inconnue, un titre vide', () => {
+  const p = nouveau();
+  attendErreur(() => corrigerParcours(p, {}, LE_20), 'correction-vide');
+  attendErreur(() => corrigerParcours(p, { porte: 'autre' }, LE_20), 'porte-inconnue');
+  attendErreur(() => corrigerParcours(p, { titre: '  ' }, LE_20), 'titre-manquant');
 });

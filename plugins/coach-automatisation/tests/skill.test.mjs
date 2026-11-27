@@ -110,3 +110,21 @@ test("le bouton de permission s'appelle Autoriser, partout", () => {
   assert.ok(!/« Yes|réponds Yes|ask again/.test(tout), 'plus de libellé anglais de permission');
   assert.ok(lire('coach/permissions.md').includes('« Autoriser »'));
 });
+
+test('le coach sait revenir en arrière', () => {
+  const s = section(skill(), 'Revenir en arrière');
+  for (const mot of ['rouvrir', 'corriger', 'retours', 'construit', 'jamais sauter']) assert.ok(s.includes(mot), mot);
+  assert.ok(skill().includes('`rouvrir`') && skill().includes('`corriger`'), 'commandes au tableau');
+});
+
+test('la page réveille le coach pour un retour en arrière', () => {
+  const p = lire('coach/page.md');
+  assert.ok(p.includes('-revenir'));
+  assert.ok(p.includes('ecrans/'));
+  assert.ok(!p.includes('complète un écran sans quiz'));
+});
+
+test("un Revenir arrivé après l'écran suivant n'est pas jeté", () => {
+  const p = lire('coach/page.md');
+  assert.ok(p.includes("Avant de l'ignorer"), 'notification périmée : chercher le retour');
+});

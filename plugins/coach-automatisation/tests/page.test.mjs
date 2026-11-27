@@ -76,3 +76,11 @@ test('une page partagée en lecture seule suit le parcours sans alerte ni clic',
   assert.ok(html.includes('Lecture seule'), 'mode lecture visible');
   assert.match(html, /if \(lecture\) return;/, 'ni clic ni vérification du coach en lecture');
 });
+
+test('la page archive les écrans et envoie le retour en arrière', () => {
+  const html = lire();
+  assert.ok(html.includes('ecrans/'), 'copie des écrans dans la base');
+  assert.ok(html.includes("collection('ecrans')"), 'historique relu après un rechargement');
+  assert.ok(html.includes('-revenir'), 'réponse de retour');
+  assert.ok(!/\b(confirm|alert|prompt)\(/.test(html), 'aucune fenêtre du navigateur');
+});

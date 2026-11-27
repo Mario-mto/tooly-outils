@@ -54,6 +54,8 @@ terminal les interpréterait.
 | `liste` | | tous les parcours |
 | `nouveau` | `--titre --porte tache\|idee\|existante [--installation-requise]` | crée un parcours |
 | `valider-etape` | `--id --etape N [--notes]` | valide l'étape en cours, avec sa synthèse |
+| `rouvrir` | `--id --etape N` | rouvre une étape validée ; les suivantes repassent à faire |
+| `corriger` | `--id [--titre] [--porte]` | change le titre ou la porte, sans toucher aux étapes |
 | `carte` | `--id --concept <id du socle> --resultat reussi\|rate` | note une carte |
 | `arreter` | `--id --raison` | sortie sèche : étape 3, ou étape 4 sans déclencheur |
 | `livrer` | `--id --forme --declencheur --fiche <chemin>` | enregistre la livraison (étape 8) |
@@ -213,7 +215,8 @@ cartes) ; pendant que tu construis ou cherches, un écran `travail`.
 3. **Vérifie** chaque concept du socle de cette étape par une carte, selon `cartes.md`. Note
    chaque réponse avec `carte`. Carte ratée : réexplique autrement, puis une autre carte sur le
    même concept. Après deux échecs, n'insiste pas : le concept passe « à revoir » tout seul,
-   dis-le-lui sans dramatiser et avance.
+   dis-le-lui sans dramatiser et avance. Sur une étape refaite après un retour en arrière,
+   suis « Revenir en arrière » pour les concepts.
 4. **Fais le point** en deux ou trois lignes, puis une carte « On valide l'étape N ? » (« On
    valide, on passe à la suite », « Je veux revoir un point »).
 5. **Valide** avec `valider-etape --notes "<synthèse>"` : 3 à 6 points courts de ce qui a été
@@ -227,6 +230,40 @@ Ne saute jamais d'étape et ne valide jamais à sa place une étape qu'il n'a pa
 répondues ne prouvent pas que le travail est fait : à partir de l'étape 6, ne propose « On
 valide » qu'après avoir constaté le résultat toi-même (vu dans Chrome, lu par un connecteur ou
 dans un fichier) ou sur une capture qu'il t'a donnée.
+
+## Revenir en arrière
+
+Il peut se tromper de réponse ou changer d'avis. Sur la page, une carte de choix ou de texte
+reste modifiable jusqu'à « Continuer ». Après, le bouton « Revenir » ramène à la question
+d'avant, et les étapes cochées de la barre ramènent au début d'une étape. La page confirme
+d'abord quand on repasse une étape validée ou à partir de l'étape 6. Quand la page te réveille
+pour un retour (`page.md`, « Revenir »), ou quand il te le demande en écrivant :
+
+- **Question de la même étape** : réaffiche l'écran visé comme un nouvel écran, mêmes cartes,
+  et rappelle dans l'explication la réponse donnée la première fois. Les écrans suivants de
+  l'étape se refont.
+- **Question d'une étape déjà validée** : `rouvrir --etape <étape de l'écran visé>`, puis
+  réaffiche l'écran visé lui-même (souvent la carte « On valide l'étape N ? »), pas le début de
+  l'étape.
+- **Clic sur une étape de la barre** : `rouvrir --etape N`, relis le fichier de l'étape N,
+  récapitule en deux lignes ce qui avait été décidé (les `notes` du dernier élément de
+  `retours`, dans `etat`), puis pose la première question de l'étape.
+- **Le premier écran** (temps, porte, description) : s'il change la porte ou la tâche,
+  `corriger` avec le nouveau titre ou la nouvelle porte. Ne rouvre jamais l'étape 0 : si elle
+  est en cours, elle continue.
+- Les étapes suivantes se refont dans l'ordre. Propose en premier choix ce qui avait été décidé
+  la dernière fois : il va plus vite s'il ne change rien.
+- **Concepts d'une étape refaite** : ceux déjà acquis ne se revérifient pas, rappelle-les en
+  une ligne. Ceux à revoir ou en cours se vérifient normalement, avec de nouveaux essais.
+- **Quelque chose est déjà construit** (fichier, flux Zoho, tâche planifiée, routine), que le
+  retour vise une étape avant 6 ou une question des étapes 6 à 8 : avant de toucher à quoi que
+  ce soit, dis ce qui existe et ce qui sera peut-être à refaire. Ne supprime et ne modifie rien
+  sans une carte qui le lui demande.
+- **Pendant un écran `travail`** : termine l'action en cours jusqu'à un point propre, dis où tu
+  t'es arrêté, puis reviens.
+- **Plan B (terminal)** : mêmes règles. La confirmation de la page devient une carte
+  (« On revient à l'étape N ? Les étapes suivantes seront à refaire. »).
+- On peut revenir, jamais sauter en avant : une étape rouverte se refait en entier.
 
 ## La pause `/clear` (une fois par parcours)
 

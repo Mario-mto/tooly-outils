@@ -11,6 +11,8 @@ import {
   ErreurParcours,
   creerParcours,
   validerEtape,
+  rouvrirEtape,
+  corrigerParcours,
   noterCarte,
   arreter,
   enregistrerLivraison,
@@ -114,6 +116,14 @@ const COMMANDES = {
   'valider-etape'(v, dossier, maintenant) {
     exiger(v, 'id', 'etape');
     return modifier(dossier, v.id, (p) => validerEtape(p, lireEtape(v.etape), maintenant, v.notes));
+  },
+  rouvrir(v, dossier, maintenant) {
+    exiger(v, 'id', 'etape');
+    return modifier(dossier, v.id, (p) => rouvrirEtape(p, lireEtape(v.etape), maintenant));
+  },
+  corriger(v, dossier, maintenant) {
+    exiger(v, 'id');
+    return modifier(dossier, v.id, (p) => corrigerParcours(p, { titre: v.titre, porte: v.porte }, maintenant));
   },
   carte(v, dossier, maintenant) {
     exiger(v, 'id', 'concept', 'resultat');

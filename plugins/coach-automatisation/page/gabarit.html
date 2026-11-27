@@ -63,6 +63,14 @@ p { margin: 0; }
 .etapes li.cur .n { background: var(--jaune); color: #1D2124; }
 .etapes li.done .n { background: var(--sarcelle); color: var(--fond); }
 .etapes li.todo .n { background: var(--surface); color: var(--discret); }
+.etapes .pas { display: flex; align-items: center; gap: 6px; border-radius: 999px; }
+.etapes .pas:hover .n { box-shadow: 0 0 0 3px var(--aqua); }
+.retour { margin-bottom: 4px; }
+.btn.revenir { padding: 8px 16px; font-size: 14px; background: var(--surface-voile); color: var(--sarcelle-f); }
+.confirmer { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--creme); color: var(--creme-txt); }
+.choix-retour { display: flex; gap: 10px; flex-wrap: wrap; }
+.choix-retour .btn:not(.main) { background: var(--surface); color: var(--encre); }
+.sub .btn { padding: 6px 14px; font-size: 14px; background: var(--fond2); color: var(--sarcelle-f); margin-left: 6px; }
 
 .illu { width: 260px; height: 260px; max-width: 100%; margin: 0 auto; background: center / contain no-repeat; animation: flotte 6s ease-in-out infinite; filter: drop-shadow(0 30px 30px rgba(8,111,112,.25)); }
 .illu-analyse { background-image: url("ACTIF:analyse_daffaires.png"); }
@@ -277,6 +285,10 @@ p { margin: 0; }
   let threadId = null;
   let minuterie = null;
   let lecture = false;
+  // Retour en arrière : écrans archivés (ecrans/<n>), confirmation ouverte, textes en cours de modification.
+  let historique = {};
+  let confirmation = null;
+  let edition = {};
 
   let actionAlerte = null;
   function alerte(texte, bouton, action) {
@@ -289,7 +301,7 @@ p { margin: 0; }
   function cacherAlerte() { boiteAlerte.hidden = true; }
 
   function dessiner() {
-    const html = rendreEcran(ecran, reponses);
+    const html = rendreEcran(ecran, reponses, { historique, lecture, confirmation, edition });
     if (html === dernierHtml) return;
     const saisies = {};
     zone.querySelectorAll('textarea[id]').forEach((t) => { saisies[t.id] = t.value; });
@@ -389,6 +401,16 @@ p { margin: 0; }
     await ecriture;
   }
 
+  // Le retour part dans le clic : l'envoi au coach exige un geste récent.
+  function envoyerRetour(donnees) {
+    confirmation = null;
+    return repondre(`${nAffiche}-revenir`, donnees, { type: 'revenir' });
+  }
+
+  function donneesRetour(c) {
+    return c.vers === 'etape' ? { vers: 'etape', etape: c.etape } : { vers: 'ecran', cible: c.cible.n };
+  }
+
   async function copier(bouton) {
     const texte = bouton.dataset.texte || '';
     try {
@@ -418,12 +440,30 @@ p { margin: 0; }
       return;
     }
     const action = cible.dataset.action;
-    if (action === 'envoyer') {
+    if (action === 'revenir') {
+      const vise = cibleRevenir(ecran, historique, reponses);
+      if (!vise) return;
+      if (revenirDemandeConfirmation(ecran, vise)) { confirmation = { vers: 'ecran', cible: vise }; dessiner(); }
+      else envoyerRetour({ vers: 'ecran', cible: vise.n });
+    } else if (action === 'etape') {
+      confirmation = { vers: 'etape', etape: Number(cible.dataset.etape) };
+      dessiner();
+    } else if (action === 'revenir-oui') {
+      if (confirmation) envoyerRetour(donneesRetour(confirmation));
+    } else if (action === 'revenir-non') {
+      confirmation = null;
+      dessiner();
+    } else if (action === 'modifier') {
+      edition = { ...edition, [cible.dataset.carte]: true };
+      dessiner();
+    } else if (action === 'envoyer') {
       const champ = document.getElementById(`texte-${cible.dataset.carte}`);
       const texte = champ ? champ.value.trim() : '';
       if (!texte) { if (champ) champ.focus(); return; }
+      edition = { ...edition, [cible.dataset.carte]: false };
       repondre(`${n}-${cible.dataset.carte}`, { carte: cible.dataset.carte, choix: null, texte, juste: null }, { type: 'carte', carte: cible.dataset.carte });
     } else if (action === 'continuer') {
+      confirmation = null;
       repondre(`${n}-continuer`, { continuer: true }, { type: 'continuer' });
     } else if (action === 'bandeau') {
       repondre(`${n}-bandeau-${cible.dataset.bandeau}`, { bandeau: cible.dataset.bandeau, fait: true }, { type: 'bandeau' });
@@ -470,10 +510,20 @@ p { margin: 0; }
       if (n < nAffiche) return;
       clearTimeout(minuterie);
       cacherAlerte();
+      if (n !== nAffiche) { confirmation = null; edition = {}; }
+      if (!historique[n] && !lecture) db.doc(`ecrans/${n}`).set(d).catch(() => {});
+      historique = { ...historique, [n]: d };
       nAffiche = n;
       ecran = d;
       dessiner();
     }, () => alerte(PLAN_B));
+    // Après un rechargement (ou en lecture), l'historique des écrans revient de la base.
+    db.collection('ecrans').onSnapshot((qs) => {
+      const lus = {};
+      qs.docs.forEach((doc) => { lus[doc.id] = doc.data(); });
+      historique = { ...lus, ...historique };
+      dessiner();
+    }, () => {});
     db.collection('reponses').onSnapshot((qs) => {
       const lues = {};
       qs.docs.forEach((doc) => { lues[doc.id] = doc.data(); });
